@@ -7,7 +7,7 @@ namespace HW16_Project.Domain.Entities
         public string? Title { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public List<Question>? Questions { get; set; }
+        public List<Question> Questions { get; set; } = new List<Question>();
     }
 
 }

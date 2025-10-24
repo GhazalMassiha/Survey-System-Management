@@ -23,7 +23,10 @@ namespace HW16_Project.Infrastructure.Repositories
 
         public List<Question> GetQuestionsBySurveyId(int surveyId)
         {
-            return _context.Questions.Where(q => q.SurveyId == surveyId).ToList();
+            return _context.Questions
+                .Where(q => q.SurveyId == surveyId)
+                .Include(q => q.Options)
+                .ToList();
         }
 
         public void Save()

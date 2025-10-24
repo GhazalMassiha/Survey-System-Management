@@ -4,6 +4,7 @@ using ConsoleTables;
 using HW16_Project.Domain.Entities;
 using HW16_Project.Interfaces.RepositoryContracts;
 using HW16_Project.Interfaces.ServiceContracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace HW16_Project.ApplicationServices
 {
@@ -26,42 +27,46 @@ namespace HW16_Project.ApplicationServices
         {
             if (string.IsNullOrWhiteSpace(title))
             {
-                throw new Exception("\nTitle is required.");
+                throw new Exception("\nTitle Is Required.");
             }
 
             if (questionsWithOptions == null || questionsWithOptions.Count == 0)
             {
-                throw new Exception("\nAt Least One Question is Required.");
+                throw new Exception("\nAt Least One Question Is Required.");
+            }
+
+            bool recurringTitle = _surveyRepo.SurveyTitleExists(title);
+            if (recurringTitle)
+            {
+                throw new Exception("\nTitle Already Exists");
             }
 
             var survey = new Survey { Title = title };
+
+            _surveyRepo.Add(survey);
+            _surveyRepo.Save();
+
             foreach (var q in questionsWithOptions)
             {
                 if (q.optionTexts == null || q.optionTexts.Count != 4)
-                {
                     throw new Exception("\nEach Question Must Have Exactly 4 Options.");
-                }
 
                 var question = new Question
                 {
                     Text = q.questionText,
+                    SurveyId = survey.Id,      
                     Options = new List<Option>()
                 };
 
                 foreach (var opt in q.optionTexts)
                 {
-                    question.Options.Add(new Option
-                    {
-                        Text = opt,
-                    });
+                    question.Options.Add(new Option { Text = opt });
                 }
 
-                survey.Questions.Add(question);
+                _questionRepo.Create(question);
             }
 
-            _surveyRepo.Add(survey);
-            _surveyRepo.Save();
-
+            _questionRepo.Save();  
             return survey;
         }
 
@@ -88,7 +93,9 @@ namespace HW16_Project.ApplicationServices
         {
             var survey = _surveyRepo.GetByIdFull(surveyId);
             if (survey == null)
+            {
                 throw new Exception("\nSurvey Not Found");
+            }
 
             bool optionBelongs = survey.Questions!
                 .SelectMany(q => q.Options!)
@@ -116,15 +123,15 @@ namespace HW16_Project.ApplicationServices
             _voteRepo.Add(vote);
             _voteRepo.Save();
 
-            return vote;    
+                return vote;    
         }
 
         public void PrintAllSurveys()
         {
             var surveys = _surveyRepo.GetAll();
-            if (surveys == null || !surveys.Any())
+            if (surveys == null)
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.ForegroundColor = ConsoleColor.DarkCyan;
                 Console.WriteLine("\nNo Surveys Found.");
                 Console.ResetColor();
                 return;
@@ -144,13 +151,14 @@ namespace HW16_Project.ApplicationServices
 
             foreach (var q in questions)
             {
+                Console.WriteLine();
                 Console.ForegroundColor = ConsoleColor.Cyan;
-                Console.WriteLine($"Question Id: {q.Id} - {q.Text}");
+                Console.WriteLine($"\nQuestion Id: {q.Id} - {q.Text}");
                 Console.ResetColor();
 
                 if (q.Options == null)
                 {
-                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.ForegroundColor = ConsoleColor.DarkCyan;
                     Console.WriteLine("\nNo Options Available.");
                     Console.ResetColor();
                     continue;
@@ -158,7 +166,7 @@ namespace HW16_Project.ApplicationServices
 
                 foreach (var option in q.Options)
                 {
-                    Console.ForegroundColor= ConsoleColor.Blue;
+                    Console.ForegroundColor= ConsoleColor.DarkCyan;
                     Console.WriteLine($"\nOption Id: {option.Id} - {option.Text}");
                     Console.ResetColor();
                 }
@@ -185,12 +193,15 @@ namespace HW16_Project.ApplicationServices
             }
 
             var table = new ConsoleTable("Question", "Option", "Votes", "Percentage");
+
             foreach (var question in survey.Questions!)
             {
                 foreach (var option in question.Options!)
                 {
                     var voteCount = votes.Count(v => v.OptionId == option.Id);
+
                     var percentage = (votes.Count == 0) ? 0 : (double)voteCount / votes.Count * 100;
+
                     table.AddRow(question.Text, option.Text, voteCount, $"{percentage:F2}%");
                 }
             }

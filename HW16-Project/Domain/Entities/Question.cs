@@ -11,6 +11,6 @@ namespace HW16_Project.Domain.Entities
         public int SurveyId { get; set; }
         public Survey? Survey { get; set; }
 
-        public List<Option>? Options { get; set; }
+        public List<Option> Options { get; set; } = new List<Option>();
     }
 }

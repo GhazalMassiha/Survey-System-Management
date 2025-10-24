@@ -10,6 +10,6 @@ namespace HW16_Project.Domain.Entities
         public RoleEnum Role { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public List<Vote>? Votes { get; set; }
+        public List<Vote> Votes { get; set; } = new List<Vote>();
     }
 }

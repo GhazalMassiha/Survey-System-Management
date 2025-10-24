@@ -5,6 +5,7 @@ namespace HW16_Project.Interfaces.RepositoryContracts
 {
     public interface ISurveyRepository
     {
+        public bool SurveyTitleExists(string title);
         SurveyDTO GetByIdDTO(int id);
         public IEnumerable<Survey> GetAll();
         void Add(Survey survey);

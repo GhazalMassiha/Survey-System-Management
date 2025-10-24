@@ -14,6 +14,11 @@ namespace HW16_Project.Infrastructure.Repositories
             _context = context;
         }
 
+        public bool SurveyTitleExists (string title)
+        {
+            return _context.Surveys.Any(s => s.Title == title);
+        }
+
         public SurveyDTO GetByIdDTO(int id)
         {
             return _context.Surveys.Where(u => u.Id == id)
